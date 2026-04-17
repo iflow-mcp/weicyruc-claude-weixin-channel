@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 /**
  * WeChat Channel Plugin for Claude Code
  * Uses WeChat iLink Bot API (ilinkai.weixin.qq.com) — no reverse engineering.
@@ -14,6 +14,10 @@ import * as crypto from "crypto"
 import { AccessManager } from "./access.js"
 
 // ── Config ────────────────────────────────────────────────────────────────────
+// ── Utils ─────────────────────────────────────────────────────────────────────
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
 
 const STATE_DIR = path.join(os.homedir(), ".claude", "channels", "weixin")
 const ACCOUNT_FILE = path.join(STATE_DIR, "account.json")
@@ -253,16 +257,16 @@ async function pollOnce(mcp: Server) {
   } catch (e) {
     failures++
     process.stderr.write(`[weixin] poll error (${failures}/${MAX_FAILURES}): ${e}\n`)
-    if (failures >= MAX_FAILURES) { failures = 0; await Bun.sleep(BACKOFF_MS) }
-    else await Bun.sleep(RETRY_MS)
+    if (failures >= MAX_FAILURES) { failures = 0; await sleep(BACKOFF_MS) }
+    else await sleep(RETRY_MS)
     return
   }
 
   if (data?.ret !== undefined && data.ret !== 0) {
     failures++
     process.stderr.write(`[weixin] getupdates ret=${data.ret} errmsg=${data.errmsg ?? ""}\n`)
-    if (failures >= MAX_FAILURES) { failures = 0; await Bun.sleep(BACKOFF_MS) }
-    else await Bun.sleep(RETRY_MS)
+    if (failures >= MAX_FAILURES) { failures = 0; await sleep(BACKOFF_MS) }
+    else await sleep(RETRY_MS)
     return
   }
 
